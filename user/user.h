@@ -28,6 +28,7 @@ int pause(int);
 int uptime(void);
 int vmprint(void);
 // congratulations! welcome to 2.3
+int vmlookup(uint64);
 
 // ulib.c
 int stat(const char*, struct stat*);

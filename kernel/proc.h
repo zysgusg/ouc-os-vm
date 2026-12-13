@@ -1,4 +1,5 @@
 // Saved registers for kernel context switches.
+#include "usyscall.h"
 struct context {
   uint64 ra;
   uint64 sp;
@@ -105,6 +106,6 @@ struct proc {
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
 
-  // TODO: add a field to support ugetpid()
   // it can save pid in kernel space, and then copy it to user space when ugetpid() is called.
+  struct usyscall *usyscall;
 };

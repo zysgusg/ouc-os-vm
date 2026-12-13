@@ -120,10 +120,14 @@ sys_vmprint(void)
   return 0;
 }
 
-// TODO: print pte\pa pages\offset\PA for the given virtual address.
 uint64
 sys_vmlookup(void)
 {
     //struct proc *p = myproc(); 
+    uint64 va;
+    struct proc *p = myproc();
+
+    argaddr(0, &va);
+    vmlookup(p->pagetable, va);
     return 0;
 }

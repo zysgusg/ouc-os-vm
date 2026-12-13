@@ -468,29 +468,29 @@ ismapped(pagetable_t pagetable, uint64 va)
   return 0;
 }
 
-// TODO: Print the page table.
 static void
-vmprint_walk(pagetable_t pagetable,int level)
+vmprint_walk(pagetable_t pagetable, int level)
 {
   for(int i = 0; i < 512; i++){
     pte_t pte = pagetable[i];
-    
+
     // Skip invalid page table entries.
     if((pte & PTE_V) == 0)
       continue;
-    // TODO:
+
     // Print indentation according to the current level.
+    for(int j = 0; j < level; j++)
+      printf(".. ");
 
-    // TODO:
     // Print the PTE index, PTE value and physical address.
+    uint64 pa = PTE2PA(pte);
+    printf("..%d: Pte 0x%lx PA 0x%lx\n", i, pte, pa);
 
-    // TODO:
-    // Determine whether this PTE points to a lower-level
-    // page table or represents a leaf mapping.
-
-    // TODO:
-    // If this PTE points to a lower-level page table,
+    // If this PTE points to a lower-level page table (R/W/X are all 0),
     // recursively print that page table.
+    if((pte & (PTE_R | PTE_W | PTE_X)) == 0){
+      vmprint_walk((pagetable_t)pa, level + 1);
+    }
   }
 }
 
@@ -498,6 +498,31 @@ void
 vmprint(pagetable_t pagetable)
 {
   printf("===OUC===c1: Print Page table ===\n");
-  printf("\nTODO: <vm.c> Printing the Page table %p\n", pagetable);
+  printf("\nPrinting the Page table %p\n", pagetable);
   vmprint_walk(pagetable, 0);
+}
+
+void
+vmlookup(pagetable_t pagetable, uint64 va)
+{
+  if(va >= MAXVA){
+    printf("VA 0x%lx: not mapped\n", va);
+    return;
+  }
+
+  pte_t *pte = walk(pagetable, va, 0);
+  if(pte == 0 || (*pte & PTE_V) == 0){
+    printf("VA 0x%lx: not mapped\n", va);
+    return;
+  }
+
+  uint64 pa_page = PTE2PA(*pte);
+  uint64 offset  = va & 0xfff;
+  uint64 pa      = pa_page | offset;
+
+  printf("VA        : 0x%lx\n", va);
+  printf("PTE       : 0x%lx\n", *pte);
+  printf("PA page   : 0x%lx\n", pa_page);
+  printf("offset    : 0x%lx\n", offset);
+  printf("PA        : 0x%lx\n", pa);
 }
