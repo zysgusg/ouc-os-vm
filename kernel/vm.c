@@ -452,8 +452,33 @@ copyinstr(pagetable_t pagetable, char *dst, uint64 srcva, uint64 max)
 uint64
 vmfault(pagetable_t pagetable, uint64 va, int read)
 {
-  // TODO(C2): implement lazy allocation on page fault.
-  return 0;
+  uint64 mem;
+  struct proc *p = myproc();
+
+  // 1. 检查虚拟地址是否越界（超出当前进程地址空间上限）
+  if(va >= p->sz)
+    return 0;
+
+  // 2. 向下对齐到页边界
+  va = PGROUNDDOWN(va);
+
+  // 3. 如果该页已存在有效映射（例如写入只读页或触碰栈保护页），属于非法访问
+  if(ismapped(pagetable, va))
+    return 0;
+
+  // 4. 分配物理页并清零
+  mem = (uint64)kalloc();
+  if(mem == 0)
+    return 0;
+  memset((void *)mem, 0, PGSIZE);
+
+  // 5. 建立页表映射，失败时释放刚分配的物理页
+  if(mappages(pagetable, va, PGSIZE, mem, PTE_W | PTE_U | PTE_R) != 0){
+    kfree((void *)mem);
+    return 0;
+  }
+
+  return mem;
 }
 
 int
